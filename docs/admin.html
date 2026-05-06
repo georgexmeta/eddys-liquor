@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Eddy's Liquor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --red: #B22222; --red-dark: #8B1A1A; --gold: #D4A843; --cream: #FAF7F2; --text: #2D2A26; --muted: #7A756D; --green: #5B8C6E; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Source Sans 3', sans-serif; background: var(--cream); color: var(--text); }
+    h1, h2, h3 { font-family: 'Montserrat', sans-serif; }
+    a { text-decoration: none; color: inherit; }
+    nav { background: var(--text); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+    .nav-logo { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.5rem; color: white; }
+    .nav-logo span { color: var(--gold); }
+    .nav-links a { color: rgba(255,255,255,0.7); font-weight: 600; font-size: 0.9rem; }
+    .nav-links a:hover { color: white; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+    .section { background: white; border-radius: 16px; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 2px solid var(--cream); padding-bottom: 1rem; }
+    .section-title { font-size: 1.5rem; }
+    .btn { padding: 0.6rem 1.2rem; background: var(--red); color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.85rem; font-family: 'Source Sans 3', sans-serif; }
+    .btn:hover { background: var(--red-dark); }
+    .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+    .btn-green { background: var(--green); }
+    .btn-green:hover { background: #4a7a5e; }
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th { text-align: left; padding: 0.75rem; border-bottom: 2px solid var(--cream); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    .data-table td { padding: 0.75rem; border-bottom: 1px solid var(--cream); font-size: 0.9rem; }
+    .data-table tr:hover { background: #faf7f2; }
+    .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+    .badge-pts { background: var(--gold); color: var(--text); }
+    .tab-bar { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+    .tab { padding: 0.6rem 1.5rem; border-radius: 50px; font-weight: 700; font-size: 0.9rem; cursor: pointer; border: none; background: var(--cream); color: var(--muted); }
+    .tab.active { background: var(--red); color: white; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 0.75rem; margin-bottom: 1rem; align-items: end; }
+    .form-group { }
+    .form-group label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .form-group input, .form-group select { width: 100%; padding: 0.6rem; border: 2px solid #e5e0d8; border-radius: 8px; font-size: 0.9rem; font-family: 'Source Sans 3', sans-serif; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 200; }
+    .modal.active { display: flex; }
+    .modal-card { background: white; border-radius: 16px; padding: 2rem; max-width: 500px; width: 90%; }
+    .modal-card h3 { margin-bottom: 1rem; }
+    .modal-btns { display: flex; gap: 1rem; margin-top: 1rem; }
+    .modal-btn { flex: 1; padding: 0.8rem; border: none; border-radius: 50px; font-weight: 700; cursor: pointer; font-size: 0.95rem; font-family: 'Source Sans 3', sans-serif; }
+    .modal-btn.cancel { background: #e5e0d8; color: var(--text); }
+    .modal-btn.save { background: var(--red); color: white; }
+    .gallery-upload-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+    .gallery-thumb { border-radius: 12px; overflow: hidden; height: 150px; background: var(--cream); }
+    .gallery-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .upload-area { border: 2px dashed #ccc; border-radius: 12px; padding: 2rem; text-align: center; cursor: pointer; }
+    .upload-area:hover { border-color: var(--red); }
+  </style>
+</head>
+<body>
+<nav>
+  <div class="nav-logo">Eddy's<span>Liquor</span> — Admin</div>
+  <div class="nav-links">
+    <a href="/dashboard">← Back to App</a>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="tab-bar">
+    <button class="tab active" onclick="switchTab('rewards')">Rewards</button>
+    <button class="tab" onclick="switchTab('customers')">Customers</button>
+    <button class="tab" onclick="switchTab('redemptions')">Redemptions</button>
+    <button class="tab" onclick="switchTab('gallery')">Gallery</button>
+  </div>
+
+  <!-- REWARDS -->
+  <div id="tab-rewards">
+    <div class="section">
+      <div class="section-header">
+        <h2 class="section-title">Rewards Management</h2>
+        <button class="btn" onclick="openRewardModal()">+ Add Reward</button>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Points</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="rewardsTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CUSTOMERS -->
+  <div id="tab-customers" style="display:none">
+    <div class="section">
+      <div class="section-header">
+        <h2 class="section-title">All Customers</h2>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Referral Code</th>
+            <th>Points</th>
+            <th>Joined</th>
+          </tr>
+        </thead>
+        <tbody id="customersTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- REDEMPTIONS -->
+  <div id="tab-redemptions" style="display:none">
+    <div class="section">
+      <div class="section-header">
+        <h2 class="section-title">Redemption History</h2>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th>Reward</th>
+            <th>Points</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="redemptionsTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- GALLERY -->
+  <div id="tab-gallery" style="display:none">
+    <div class="section">
+      <div class="section-header">
+        <h2 class="section-title">Gallery Upload</h2>
+      </div>
+      <div class="upload-area" onclick="document.getElementById('galleryInput').click()">
+        <p style="font-size:1.2rem; margin-bottom:0.5rem;">📷</p>
+        <p style="color:var(--muted)">Click to upload a photo</p>
+      </div>
+      <input type="file" id="galleryInput" accept="image/*" style="display:none" onchange="uploadGallery(this.files[0])">
+      <div class="gallery-upload-grid" id="galleryGrid" style="margin-top:1.5rem"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Reward Modal -->
+<div class="modal" id="rewardModal">
+  <div class="modal-card">
+    <h3 id="rewardModalTitle">Add Reward</h3>
+    <div class="form-group" style="margin-bottom:1rem">
+      <label>Reward Name</label>
+      <input type="text" id="rewardName" placeholder="e.g. Domestic Beer">
+    </div>
+    <div class="form-row" style="grid-template-columns: 1fr 1fr;">
+      <div class="form-group">
+        <label>Point Cost</label>
+        <input type="number" id="rewardCost" placeholder="100">
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select id="rewardCategory">
+          <option value="drink">Drink</option>
+          <option value="snack">Snack</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-btns">
+      <button class="modal-btn cancel" onclick="closeRewardModal()">Cancel</button>
+      <button class="modal-btn save" onclick="saveReward()">Save Reward</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let editingRewardId = null;
+
+async function loadRewards() {
+  const rewards = await fetch('/api/admin/rewards').then(r => r.json());
+  const tbody = document.getElementById('rewardsTable');
+  tbody.innerHTML = rewards.map(r => `
+    <tr>
+      <td><strong>${r.name}</strong></td>
+      <td>${r.category === 'drink' ? '🍺' : '🥜'} ${r.category}</td>
+      <td><span class="badge badge-pts">${r.point_cost} pts</span></td>
+      <td><span style="color:${r.active ? 'var(--green)' : '#ccc'}">${r.active ? 'Active' : 'Inactive'}</span></td>
+      <td>
+        <button class="btn btn-sm" onclick="editReward(${r.id})">Edit</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function loadCustomers() {
+  const customers = await fetch('/api/admin/customers').then(r => r.json());
+  const tbody = document.getElementById('customersTable');
+  tbody.innerHTML = customers.map(c => `
+    <tr>
+      <td><strong>${c.name}</strong></td>
+      <td>${c.email}</td>
+      <td>${c.phone || '—'}</td>
+      <td><code style="background:var(--cream);padding:0.2rem 0.5rem;border-radius:4px;font-size:0.85rem">${c.referral_code}</code></td>
+      <td><span class="badge badge-pts">${c.points} pts</span></td>
+      <td>${new Date(c.created_at).toLocaleDateString()}</td>
+    </tr>
+  `).join('');
+}
+
+async function loadRedemptions() {
+  const data = await fetch('/api/admin/redemptions').then(r => r.json());
+  const tbody = document.getElementById('redemptionsTable');
+  tbody.innerHTML = data.map(r => `
+    <tr>
+      <td>${r.user_name}</td>
+      <td>${r.reward_name}</td>
+      <td><span class="badge badge-pts">-${r.points_spent} pts</span></td>
+      <td>${new Date(r.created_at).toLocaleDateString()}</td>
+    </tr>
+  `).join('');
+}
+
+async function loadGallery() {
+  const photos = await fetch('/api/gallery').then(r => r.json());
+  const grid = document.getElementById('galleryGrid');
+  if (photos.length === 0) {
+    grid.innerHTML = '<p style="color:var(--muted);text-align:center;padding:2rem">No photos yet. Upload one above.</p>';
+    return;
+  }
+  grid.innerHTML = photos.map(p => `<div class="gallery-thumb"><img src="${p.image_path}" onerror="this.parentElement.style.display='none'"></div>`).join('');
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  ['rewards', 'customers', 'redemptions', 'gallery'].forEach(t => {
+    document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
+  });
+  if (tab === 'rewards') loadRewards();
+  else if (tab === 'customers') loadCustomers();
+  else if (tab === 'redemptions') loadRedemptions();
+  else if (tab === 'gallery') loadGallery();
+}
+
+function openRewardModal(id = null) {
+  editingRewardId = id;
+  document.getElementById('rewardName').value = '';
+  document.getElementById('rewardCost').value = '';
+  document.getElementById('rewardCategory').value = 'drink';
+  document.getElementById('rewardModalTitle').textContent = id ? 'Edit Reward' : 'Add Reward';
+  document.getElementById('rewardModal').classList.add('active');
+}
+
+function closeRewardModal() {
+  document.getElementById('rewardModal').classList.remove('active');
+  editingRewardId = null;
+}
+
+async function saveReward() {
+  const name = document.getElementById('rewardName').value.trim();
+  const cost = parseInt(document.getElementById('rewardCost').value);
+  const category = document.getElementById('rewardCategory').value;
+
+  if (!name || !cost) return alert('Fill all fields');
+
+  const method = editingRewardId ? 'PUT' : 'POST';
+  const url = editingRewardId ? `/api/admin/rewards/${editingRewardId}` : '/api/admin/rewards';
+
+  const res = await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, point_cost: cost, category, active: true })
+  });
+
+  if (res.ok) {
+    closeRewardModal();
+    loadRewards();
+  }
+}
+
+async function editReward(id) {
+  const rewards = await fetch('/api/admin/rewards').then(r => r.json());
+  const r = rewards.find(x => x.id === id);
+  if (!r) return;
+  editingRewardId = id;
+  document.getElementById('rewardName').value = r.name;
+  document.getElementById('rewardCost').value = r.point_cost;
+  document.getElementById('rewardCategory').value = r.category;
+  document.getElementById('rewardModalTitle').textContent = 'Edit Reward';
+  document.getElementById('rewardModal').classList.add('active');
+}
+
+async function uploadGallery(file) {
+  if (!file) return;
+  const form = new FormData();
+  form.append('photo', file);
+  form.append('caption', '');
+
+  const res = await fetch('/api/admin/gallery', { method: 'POST', body: form });
+  if (res.ok) {
+    loadGallery();
+  }
+}
+
+loadRewards();
+</script>
+</body>
+</html>

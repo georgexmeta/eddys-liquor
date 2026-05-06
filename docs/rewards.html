@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rewards — Eddy's Liquor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --red: #B22222; --red-dark: #8B1A1A; --gold: #D4A843; --cream: #FAF7F2; --text: #2D2A26; --muted: #7A756D; --green: #5B8C6E; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Source Sans 3', sans-serif; background: var(--cream); color: var(--text); }
+    h1, h2, h3 { font-family: 'Montserrat', sans-serif; }
+    a { text-decoration: none; color: inherit; }
+    nav { background: var(--red); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    .nav-logo { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.5rem; color: white; }
+    .nav-logo span { color: var(--gold); }
+    .nav-links { display: flex; gap: 1.5rem; }
+    .nav-links a { color: rgba(255,255,255,0.8); font-weight: 600; font-size: 0.9rem; transition: color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color: white; }
+    .points-banner { background: var(--text); color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+    .points-label { font-size: 0.85rem; opacity: 0.7; }
+    .points-value { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.8rem; color: var(--gold); }
+    .tabs { display: flex; padding: 1.5rem 2rem; gap: 1rem; max-width: 900px; margin: 0 auto; }
+    .tab { padding: 0.6rem 1.5rem; border-radius: 50px; font-weight: 700; font-size: 0.9rem; cursor: pointer; border: none; background: white; color: var(--muted); transition: all 0.2s; }
+    .tab.active { background: var(--red); color: white; }
+    .rewards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.5rem; padding: 0 2rem 4rem; max-width: 900px; margin: 0 auto; }
+    .reward-card { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.06); transition: all 0.2s; cursor: pointer; }
+    .reward-card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,0.12); }
+    .reward-image { height: 140px; background: linear-gradient(135deg, var(--red) 0%, var(--gold) 100%); display: flex; align-items: center; justify-content: center; font-size: 3rem; }
+    .reward-info { padding: 1.25rem; }
+    .reward-name { font-weight: 700; font-size: 1.05rem; margin-bottom: 0.5rem; }
+    .reward-meta { display: flex; justify-content: space-between; align-items: center; }
+    .reward-cost { font-family: 'Montserrat', sans-serif; font-weight: 800; color: var(--gold); font-size: 1.1rem; }
+    .reward-cost span { font-size: 0.75rem; font-weight: 600; }
+    .reward-redeem { font-size: 0.75rem; padding: 0.3rem 0.8rem; background: var(--green); color: white; border-radius: 20px; font-weight: 700; }
+    .reward-card.disabled { opacity: 0.6; cursor: not-allowed; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 200; }
+    .modal.active { display: flex; }
+    .modal-card { background: white; border-radius: 20px; padding: 2.5rem; max-width: 400px; width: 90%; text-align: center; }
+    .modal-icon { font-size: 4rem; margin-bottom: 1rem; }
+    .modal-points { font-family: 'Montserrat', sans-serif; font-size: 2.5rem; font-weight: 800; color: var(--gold); margin-bottom: 0.5rem; }
+    .modal-desc { color: var(--muted); margin-bottom: 1.5rem; }
+    .modal-btns { display: flex; gap: 1rem; }
+    .modal-btn { flex: 1; padding: 0.9rem; border: none; border-radius: 50px; font-weight: 700; cursor: pointer; font-size: 1rem; transition: all 0.2s; font-family: 'Source Sans 3', sans-serif; }
+    .modal-btn.cancel { background: #e5e0d8; color: var(--text); }
+    .modal-btn.confirm { background: var(--red); color: white; }
+    .modal-btn.confirm:hover { background: var(--red-dark); }
+    .modal-success { border: 2px solid var(--green); }
+    .modal-success .confirm { background: var(--green); }
+    @media (max-width: 768px) { .nav-links { display: none; } .rewards-grid { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+<nav>
+  <a href="/dashboard" class="nav-logo">Eddy's<span>Liquor</span></a>
+  <div class="nav-links">
+    <a href="/dashboard">Home</a>
+    <a href="/earn">Earn</a>
+    <a href="/rewards" class="active">Rewards</a>
+    <a href="/gallery">Gallery</a>
+  </div>
+</nav>
+
+<div class="points-banner">
+  <span class="points-label">Your Balance</span>
+  <span class="points-value" id="myPoints">— pts</span>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="filter('all')">All</button>
+  <button class="tab" onclick="filter('drink')">Drinks</button>
+  <button class="tab" onclick="filter('snack')">Snacks</button>
+</div>
+
+<div class="rewards-grid" id="rewardsGrid"></div>
+
+<!-- Redeem Confirm Modal -->
+<div class="modal" id="redeemModal">
+  <div class="modal-card">
+    <div class="modal-icon" id="modalIcon">🍺</div>
+    <div class="modal-points" id="modalPoints">100</div>
+    <p class="modal-desc" id="modalDesc">Redeem for Domestic Beer?</p>
+    <div class="modal-btns">
+      <button class="modal-btn cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-btn confirm" onclick="confirmRedeem()">Redeem</button>
+    </div>
+  </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal" id="successModal">
+  <div class="modal-card modal-success">
+    <div class="modal-icon">✅</div>
+    <div class="modal-points" id="successPoints">-100</div>
+    <p class="modal-desc">Points redeemed! Ask the staff for your reward.</p>
+    <div class="modal-btns">
+      <button class="modal-btn confirm" onclick="closeSuccess()">Done</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let userPoints = 0;
+let rewards = [];
+let selectedReward = null;
+
+async function load() {
+  const user = await fetch('/api/user').then(r => r.json());
+  userPoints = user.points;
+  document.getElementById('myPoints').textContent = userPoints.toLocaleString() + ' pts';
+
+  rewards = await fetch('/api/rewards').then(r => r.json());
+  render(rewards);
+}
+
+function filter(type) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  const filtered = type === 'all' ? rewards : rewards.filter(r => r.category === type);
+  render(filtered);
+}
+
+function render(list) {
+  const grid = document.getElementById('rewardsGrid');
+  grid.innerHTML = list.map(r => {
+    const canAfford = userPoints >= r.point_cost;
+    const icon = r.category === 'drink' ? '🍺' : '🥜';
+    return `<div class="reward-card ${canAfford ? '' : 'disabled'}" onclick="${canAfford ? `openModal(${r.id})` : ''}">
+      <div class="reward-image">${icon}</div>
+      <div class="reward-info">
+        <div class="reward-name">${r.name}</div>
+        <div class="reward-meta">
+          <div class="reward-cost">${r.point_cost} <span>pts</span></div>
+          <div class="reward-redeem" style="background:${canAfford ? 'var(--green)' : '#ccc'}">${canAfford ? 'Redeem' : 'Need ' + (r.point_cost - userPoints)}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openModal(id) {
+  selectedReward = rewards.find(r => r.id === id);
+  document.getElementById('modalIcon').textContent = selectedReward.category === 'drink' ? '🍺' : '🥜';
+  document.getElementById('modalPoints').textContent = selectedReward.point_cost + ' pts';
+  document.getElementById('modalDesc').textContent = `Redeem for ${selectedReward.name}?`;
+  document.getElementById('redeemModal').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('redeemModal').classList.remove('active');
+  selectedReward = null;
+}
+
+async function confirmRedeem() {
+  const res = await fetch('/api/redeem', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ reward_id: selectedReward.id })
+  });
+  const json = await res.json();
+
+  closeModal();
+  if (res.ok) {
+    userPoints = json.new_balance;
+    document.getElementById('myPoints').textContent = userPoints.toLocaleString() + ' pts';
+    document.getElementById('successPoints').textContent = '-' + selectedReward.point_cost;
+    document.getElementById('successModal').classList.add('active');
+    // Refresh rewards
+    rewards = await fetch('/api/rewards').then(r => r.json());
+    const activeTab = document.querySelector('.tab.active').textContent.toLowerCase();
+    filter(activeTab === 'all' ? 'all' : activeTab);
+  }
+}
+
+function closeSuccess() {
+  document.getElementById('successModal').classList.remove('active');
+}
+
+load();
+</script>
+</body>
+</html>

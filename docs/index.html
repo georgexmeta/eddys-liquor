@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eddy's Liquor — Rewards Program</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --red: #B22222;
+      --red-dark: #8B1A1A;
+      --gold: #D4A843;
+      --cream: #FAF7F2;
+      --text: #2D2A26;
+      --muted: #7A756D;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Source Sans 3', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    h1, h2, h3 { font-family: 'Montserrat', sans-serif; }
+
+    /* NAV */
+    nav {
+      background: var(--red);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-logo {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 1.5rem;
+      color: white;
+    }
+
+    .nav-logo span { color: var(--gold); }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .nav-links a {
+      color: rgba(255,255,255,0.8);
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: white; }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 6rem 2rem 4rem;
+      background: linear-gradient(135deg, var(--red) 0%, var(--red-dark) 100%);
+      color: white;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: var(--gold);
+      color: var(--red-dark);
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 0.4rem 1rem;
+      border-radius: 50px;
+      margin-bottom: 1.5rem;
+      letter-spacing: 0.05em;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      margin-bottom: 1rem;
+      line-height: 1.1;
+    }
+
+    .hero h1 span { color: var(--gold); }
+
+    .hero-desc {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      max-width: 500px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.6;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 0.9rem 2rem;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1rem;
+      text-decoration: none;
+      transition: all 0.2s;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: var(--red-dark);
+    }
+
+    .btn-primary:hover {
+      background: #c49a3a;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(212,168,67,0.4);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: white;
+      border: 2px solid rgba(255,255,255,0.5);
+    }
+
+    .btn-outline:hover {
+      border-color: white;
+      transform: translateY(-2px);
+    }
+
+    /* HOW IT WORKS */
+    .section {
+      padding: 4rem 2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 2rem;
+      margin-bottom: 3rem;
+      color: var(--text);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+    }
+
+    .step-card {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      transition: transform 0.2s;
+    }
+
+    .step-card:hover { transform: translateY(-4px); }
+
+    .step-num {
+      width: 48px;
+      height: 48px;
+      background: var(--red);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 1.2rem;
+      margin: 0 auto 1.2rem;
+    }
+
+    .step-card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .step-card p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    /* REWARDS PREVIEW */
+    .rewards-preview {
+      background: white;
+      padding: 4rem 2rem;
+    }
+
+    .rewards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .reward-card {
+      background: var(--cream);
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+      border: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .reward-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .reward-icon {
+      font-size: 2.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .reward-name {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .reward-points {
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+
+    .reward-points span { font-size: 0.8rem; font-weight: 600; }
+
+    /* STORE INFO */
+    .store-info {
+      background: var(--text);
+      color: white;
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+
+    .store-info h3 {
+      font-size: 1.3rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .store-info p {
+      color: rgba(255,255,255,0.7);
+      font-size: 0.95rem;
+    }
+
+    /* FOOTER */
+    footer {
+      background: var(--red-dark);
+      color: rgba(255,255,255,0.6);
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.85rem;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hero h1 { font-size: 2.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Eddy's<span>Liquor</span></div>
+  <div class="nav-links">
+    <a href="/login">Login</a>
+    <a href="/signup">Sign Up</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-badge">🍺 REWARDS PROGRAM</div>
+  <h1>Drink. Earn.<br><span>Repeat.</span></h1>
+  <p class="hero-desc">Every purchase earns you points. Scan, collect, and redeem for free drinks and snacks at San Francisco's favorite liquor store.</p>
+  <div class="hero-btns">
+    <a href="/signup" class="btn btn-primary">Start Earning Points</a>
+    <a href="#how-it-works" class="btn btn-outline">How It Works</a>
+  </div>
+</section>
+
+<section class="section" id="how-it-works">
+  <h2 class="section-title">How It Works</h2>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">1</div>
+      <h3>Create Your Account</h3>
+      <p>Sign up in seconds. Get your unique QR code and referral code to share with friends.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">2</div>
+      <h3>Scan & Earn</h3>
+      <p>Every time you buy something, scan your QR code at the register. Earn 1 point per dollar spent.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <h3>Redeem Rewards</h3>
+      <p>Trade your points for drinks, snacks, and exclusive perks. The more you buy, the more you save.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">4</div>
+      <h3>Refer Friends</h3>
+      <p>Share your referral code with friends. When they sign up and earn, you both get bonus points!</p>
+    </div>
+  </div>
+</section>
+
+<section class="rewards-preview">
+  <h2 class="section-title">Rewards You Can Redeem</h2>
+  <div class="rewards-grid">
+    <div class="reward-card">
+      <div class="reward-icon">🍺</div>
+      <div class="reward-name">Domestic Beer</div>
+      <div class="reward-points">100 <span>pts</span></div>
+    </div>
+    <div class="reward-card">
+      <div class="reward-icon">🍻</div>
+      <div class="reward-name">Craft IPA</div>
+      <div class="reward-points">150 <span>pts</span></div>
+    </div>
+    <div class="reward-card">
+      <div class="reward-icon">🥜</div>
+      <div class="reward-name">Mixed Nuts Pack</div>
+      <div class="reward-points">75 <span>pts</span></div>
+    </div>
+    <div class="reward-card">
+      <div class="reward-icon">🥤</div>
+      <div class="reward-name">Energy Drink</div>
+      <div class="reward-points">125 <span>pts</span></div>
+    </div>
+    <div class="reward-card">
+      <div class="reward-icon">🌯</div>
+      <div class="reward-name">Hot Dog</div>
+      <div class="reward-points">80 <span>pts</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="store-info">
+  <h3>📍 Visit Us</h3>
+  <p>951 Irving St, San Francisco, CA 94122</p>
+  <p style="margin-top: 0.5rem; color: rgba(255,255,255,0.5); font-size: 0.85rem;">Open Daily • Mon-Sat 9AM-11PM • Sun 10AM-10PM</p>
+</section>
+
+<footer>
+  © 2026 Eddy's Liquor — 951 Irving St, San Francisco, CA 94122
+</footer>
+
+</body>
+</html>
