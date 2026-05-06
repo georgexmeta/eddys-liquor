@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up — Eddy's Liquor Rewards</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --red: #B22222; --red-dark: #8B1A1A; --gold: #D4A843; --cream: #FAF7F2; --text: #2D2A26; --muted: #7A756D; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Source Sans 3', sans-serif; background: var(--cream); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    h1, h2, h3 { font-family: 'Montserrat', sans-serif; }
+    nav { background: var(--red); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+    .nav-logo { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.5rem; color: white; }
+    .nav-logo span { color: var(--gold); }
+    .nav-links a { color: rgba(255,255,255,0.8); font-weight: 600; font-size: 0.9rem; text-decoration: none; }
+    .main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+    .form-card { background: white; border-radius: 16px; padding: 2.5rem; width: 100%; max-width: 460px; box-shadow: 0 8px 40px rgba(0,0,0,0.1); }
+    .form-card h2 { font-size: 1.8rem; margin-bottom: 0.5rem; }
+    .form-card .subtitle { color: var(--muted); margin-bottom: 2rem; }
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.4rem; }
+    .form-group input { width: 100%; padding: 0.8rem 1rem; border: 2px solid #e5e0d8; border-radius: 10px; font-size: 1rem; font-family: inherit; transition: border-color 0.2s; }
+    .form-group input:focus { outline: none; border-color: var(--red); }
+    .referral-note { background: var(--cream); padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.85rem; color: var(--muted); margin-bottom: 1.2rem; }
+    .btn { display: block; width: 100%; padding: 0.9rem; background: var(--red); color: white; border: none; border-radius: 50px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: all 0.2s; font-family: 'Source Sans 3', sans-serif; }
+    .btn:hover { background: var(--red-dark); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(178,34,34,0.3); }
+    .error { background: #fee2e2; color: var(--red); padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem; display: none; }
+    .form-footer { text-align: center; margin-top: 1.5rem; color: var(--muted); font-size: 0.9rem; }
+    .form-footer a { color: var(--red); font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body>
+<nav>
+  <a href="/" class="nav-logo">Eddy's<span>Liquor</span></a>
+  <div class="nav-links"><a href="/login">Login</a></div>
+</nav>
+<div class="main">
+  <div class="form-card">
+    <h2>Join the Club</h2>
+    <p class="subtitle">Create your free account and start earning</p>
+    <div class="error" id="error"></div>
+    <form onsubmit="handleSignup(event)">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" name="name" required placeholder="Your name">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" name="email" required placeholder="your@email.com">
+      </div>
+      <div class="form-group">
+        <label>Phone (optional)</label>
+        <input type="tel" name="phone" placeholder="(555) 000-0000">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" required placeholder="Create a password" minlength="6">
+      </div>
+      <div class="referral-note">
+        Have a friend's referral code? Enter it here (optional)
+        <input type="text" name="referral_code" placeholder="e.g. ABC123" style="margin-top: 0.5rem; width: 100%; padding: 0.5rem; border: 1px solid #e5e0d8; border-radius: 6px; font-size: 0.9rem;">
+      </div>
+      <button type="submit" class="btn">Create Account — It's Free</button>
+    </form>
+    <p class="form-footer">Already have an account? <a href="/login">Sign in</a></p>
+  </div>
+</div>
+<script>
+  async function handleSignup(e) {
+    e.preventDefault();
+    const form = e.target;
+    const error = document.getElementById('error');
+    const data = new FormData(form);
+    const payload = { name: data.get('name'), email: data.get('email'), phone: data.get('phone'), password: data.get('password'), referral_code: data.get('referral_code') };
+    try {
+      const res = await fetch('/api/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const json = await res.json();
+      if (!res.ok) { error.textContent = json.error; error.style.display = 'block'; return; }
+      window.location.href = json.redirect;
+    } catch { error.textContent = 'Connection error. Try again.'; error.style.display = 'block'; }
+  }
+</script>
+</body>
+</html>

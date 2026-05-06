@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Eddy's Liquor Rewards</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --red: #B22222; --red-dark: #8B1A1A; --gold: #D4A843; --cream: #FAF7F2; --text: #2D2A26; --muted: #7A756D; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Source Sans 3', sans-serif; background: var(--cream); color: var(--text); }
+    h1, h2, h3 { font-family: 'Montserrat', sans-serif; }
+    a { text-decoration: none; color: inherit; }
+
+    /* NAV */
+    nav { background: var(--red); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    .nav-logo { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.5rem; color: white; }
+    .nav-logo span { color: var(--gold); }
+    .nav-links { display: flex; gap: 1.5rem; }
+    .nav-links a { color: rgba(255,255,255,0.8); font-weight: 600; font-size: 0.9rem; transition: color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color: white; }
+    .nav-right { display: flex; align-items: center; gap: 1rem; }
+    .logout-btn { background: rgba(255,255,255,0.15); color: white; border: none; padding: 0.4rem 1rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .logout-btn:hover { background: rgba(255,255,255,0.25); }
+
+    /* TOP CARD */
+    .top-section { background: linear-gradient(135deg, var(--red) 0%, var(--red-dark) 100%); padding: 3rem 2rem 0; }
+    .greeting { color: rgba(255,255,255,0.8); font-size: 0.95rem; margin-bottom: 0.5rem; }
+    .top-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; max-width: 1000px; margin: 0 auto; padding-bottom: 2rem; }
+    
+    .points-card { background: white; border-radius: 20px; padding: 2rem; text-align: center; box-shadow: 0 8px 30px rgba(0,0,0,0.15); }
+    .points-label { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.5rem; }
+    .points-value { font-family: 'Montserrat', sans-serif; font-size: 4rem; font-weight: 800; color: var(--gold); line-height: 1; }
+    .points-sub { color: var(--muted); font-size: 0.85rem; margin-top: 0.5rem; }
+    .points-card .btn { margin-top: 1.5rem; display: inline-block; padding: 0.75rem 1.5rem; background: var(--gold); color: var(--red-dark); border-radius: 50px; font-weight: 700; font-size: 0.9rem; transition: all 0.2s; }
+    .points-card .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(212,168,67,0.4); }
+
+    .qr-card { background: white; border-radius: 20px; padding: 2rem; text-align: center; box-shadow: 0 8px 30px rgba(0,0,0,0.15); }
+    .qr-card h3 { font-size: 1.2rem; margin-bottom: 1rem; }
+    .qr-card img { width: 180px; height: 180px; border-radius: 12px; border: 3px solid var(--cream); }
+    .referral-row { margin-top: 1rem; display: flex; align-items: center; gap: 0.5rem; justify-content: center; }
+    .referral-code { font-family: monospace; font-size: 1.2rem; font-weight: 700; color: var(--red); background: var(--cream); padding: 0.4rem 1rem; border-radius: 8px; letter-spacing: 0.1em; }
+    .copy-btn { background: var(--red); color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .copy-btn:hover { background: var(--red-dark); }
+    .referral-note { font-size: 0.8rem; color: var(--muted); margin-top: 0.5rem; }
+
+    /* MENU GRID */
+    .menu-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; max-width: 1000px; margin: 0 auto; padding: 2rem 0; }
+    .menu-item { background: white; border-radius: 16px; padding: 1.5rem; text-align: center; transition: all 0.2s; cursor: pointer; }
+    .menu-item:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+    .menu-item .icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+    .menu-item h3 { font-size: 1rem; margin-bottom: 0.25rem; }
+    .menu-item p { font-size: 0.8rem; color: var(--muted); }
+
+    /* RECENT ACTIVITY */
+    .activity-section { max-width: 1000px; margin: 0 auto; padding: 0 2rem 3rem; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    .section-title { font-size: 1.5rem; }
+    .view-all { color: var(--red); font-weight: 700; font-size: 0.9rem; }
+    .activity-list { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+    .activity-item { padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f0ece4; }
+    .activity-item:last-child { border-bottom: none; }
+    .activity-desc { font-weight: 600; font-size: 0.95rem; }
+    .activity-date { font-size: 0.8rem; color: var(--muted); }
+    .activity-pts { font-weight: 700; font-size: 1rem; }
+    .activity-pts.positive { color: var(--secondary, #5B8C6E); }
+    .activity-pts.negative { color: var(--red); }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .top-grid { grid-template-columns: 1fr; }
+      .menu-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+<nav>
+  <a href="/dashboard" class="nav-logo">Eddy's<span>Liquor</span></a>
+  <div class="nav-links">
+    <a href="/dashboard" class="active">Home</a>
+    <a href="/earn">Earn</a>
+    <a href="/rewards">Rewards</a>
+    <a href="/gallery">Gallery</a>
+  </div>
+  <div class="nav-right">
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<div class="top-section">
+  <p class="greeting">Welcome back,</p>
+  <div class="top-grid">
+    <div class="points-card">
+      <div class="points-label">Your Points Balance</div>
+      <div class="points-value" id="pointsBalance">—</div>
+      <div class="points-sub" id="pointsSub">Loading...</div>
+      <a href="/rewards" class="btn">Redeem Rewards →</a>
+    </div>
+    <div class="qr-card">
+      <h3>Your QR Code</h3>
+      <img id="qrCode" src="/api/my-qr" alt="Your QR Code">
+      <div class="referral-row">
+        <span class="referral-code" id="referralCode">—</span>
+        <button class="copy-btn" onclick="copyCode()">Copy</button>
+      </div>
+      <p class="referral-note">Share your code — you both get 50 pts!</p>
+    </div>
+  </div>
+</div>
+
+<div class="menu-grid">
+  <a href="/earn" class="menu-item">
+    <div class="icon">📱</div>
+    <h3>Scan & Earn</h3>
+    <p>Add points from purchases</p>
+  </a>
+  <a href="/rewards" class="menu-item">
+    <div class="icon">🎁</div>
+    <h3>Rewards</h3>
+    <p>Redeem for drinks & snacks</p>
+  </a>
+  <a href="/gallery" class="menu-item">
+    <div class="icon">📸</div>
+    <h3>Gallery</h3>
+    <p>See happy customers</p>
+  </a>
+  <a href="/admin" class="menu-item" id="adminLink" style="display:none">
+    <div class="icon">⚙️</div>
+    <h3>Admin</h3>
+    <p>Manage rewards & customers</p>
+  </a>
+</div>
+
+<div class="activity-section">
+  <div class="section-header">
+    <h2 class="section-title">Recent Activity</h2>
+  </div>
+  <div class="activity-list" id="activityList">
+    <div class="activity-item">
+      <span class="activity-desc">Loading activity...</span>
+    </div>
+  </div>
+</div>
+
+<script>
+async function loadDashboard() {
+  try {
+    const [user, history] = await Promise.all([
+      fetch('/api/user').then(r => r.json()),
+      fetch('/api/points-history').then(r => r.json())
+    ]);
+
+    document.getElementById('pointsBalance').textContent = user.points.toLocaleString();
+    document.getElementById('pointsSub').textContent = `Member since ${new Date(user.created_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}`;
+    document.getElementById('referralCode').textContent = user.referral_code;
+
+    // QR code
+    const qrData = await fetch('/api/my-qr').then(r => r.json());
+    document.getElementById('qrCode').src = qrData.qr;
+
+    // Admin link (user id 1)
+    if (user.id === 1) document.getElementById('adminLink').style.display = 'block';
+
+    // Activity list
+    const list = document.getElementById('activityList');
+    if (history.length === 0) {
+      list.innerHTML = '<div class="activity-item"><span class="activity-desc" style="color:var(--muted)">No activity yet. Start earning!</span></div>';
+    } else {
+      list.innerHTML = history.map(item => {
+        const isPositive = item.amount > 0;
+        return `<div class="activity-item">
+          <div><div class="activity-desc">${item.description || item.type}</div><div class="activity-date">${new Date(item.created_at).toLocaleDateString()}</div></div>
+          <div class="activity-pts ${isPositive ? 'positive' : 'negative'}">${isPositive ? '+' : ''}${item.amount}</div>
+        </div>`;
+      }).join('');
+    }
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+function copyCode() {
+  const code = document.getElementById('referralCode').textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    document.querySelector('.copy-btn').textContent = 'Copied!';
+    setTimeout(() => document.querySelector('.copy-btn').textContent = 'Copy', 2000);
+  });
+}
+
+function logout() {
+  window.location.href = '/logout';
+}
+
+loadDashboard();
+</script>
+</body>
+</html>

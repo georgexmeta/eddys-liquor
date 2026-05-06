@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Earn Points — Eddy's Liquor Rewards</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --red: #B22222; --red-dark: #8B1A1A; --gold: #D4A843; --cream: #FAF7F2; --text: #2D2A26; --muted: #7A756D; --green: #5B8C6E; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Source Sans 3', sans-serif; background: var(--cream); color: var(--text); }
+    h1, h2, h3 { font-family: 'Montserrat', sans-serif; }
+    a { text-decoration: none; color: inherit; }
+    nav { background: var(--red); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    .nav-logo { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.5rem; color: white; }
+    .nav-logo span { color: var(--gold); }
+    .nav-links { display: flex; gap: 1.5rem; }
+    .nav-links a { color: rgba(255,255,255,0.8); font-weight: 600; font-size: 0.9rem; transition: color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color: white; }
+    .container { max-width: 700px; margin: 0 auto; padding: 2rem; }
+    .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--red); font-weight: 700; font-size: 0.9rem; margin-bottom: 2rem; }
+    .page-title { font-size: 2.2rem; margin-bottom: 0.5rem; }
+    .page-desc { color: var(--muted); font-size: 1rem; margin-bottom: 2.5rem; }
+    .card { background: white; border-radius: 20px; padding: 2.5rem; box-shadow: 0 6px 25px rgba(0,0,0,0.08); }
+    .card h3 { font-size: 1.3rem; margin-bottom: 0.75rem; }
+    .card p { color: var(--muted); font-size: 0.95rem; margin-bottom: 1.5rem; }
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group label { display: block; font-weight: 700; margin-bottom: 0.4rem; font-size: 0.9rem; }
+    .form-group input { width: 100%; padding: 0.9rem 1rem; border: 2px solid #e5e0d8; border-radius: 10px; font-size: 1.1rem; font-family: inherit; transition: border-color 0.2s; }
+    .form-group input:focus { outline: none; border-color: var(--red); }
+    .amount-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1rem; }
+    .quick-amount { padding: 0.75rem; background: var(--cream); border: 2px solid #e5e0d8; border-radius: 10px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: all 0.2s; text-align: center; }
+    .quick-amount:hover, .quick-amount.selected { border-color: var(--red); background: #fff5f5; color: var(--red); }
+    .btn { display: block; width: 100%; padding: 0.9rem; background: var(--red); color: white; border: none; border-radius: 50px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: all 0.2s; font-family: 'Source Sans 3', sans-serif; }
+    .btn:hover { background: var(--red-dark); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(178,34,34,0.3); }
+    .btn:disabled { background: #ccc; cursor: not-allowed; transform: none; box-shadow: none; }
+    .result { display: none; text-align: center; padding: 2rem; }
+    .result-icon { font-size: 4rem; margin-bottom: 1rem; }
+    .result-points { font-family: 'Montserrat', sans-serif; font-size: 3rem; font-weight: 800; color: var(--green); margin-bottom: 0.5rem; }
+    .result-msg { color: var(--muted); margin-bottom: 1.5rem; }
+    .success { border: 2px solid var(--green); }
+    @media (max-width: 500px) { .amount-grid { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+<nav>
+  <a href="/dashboard" class="nav-logo">Eddy's<span>Liquor</span></a>
+  <div class="nav-links">
+    <a href="/dashboard">Home</a>
+    <a href="/earn" class="active">Earn</a>
+    <a href="/rewards">Rewards</a>
+    <a href="/gallery">Gallery</a>
+  </div>
+</nav>
+
+<div class="container">
+  <a href="/dashboard" class="back-link">← Back to Dashboard</a>
+  <h1 class="page-title">Earn Points</h1>
+  <p class="page-desc">Enter the amount of your purchase to earn points. 1 point per $1 spent.</p>
+
+  <div class="card" id="earnForm">
+    <h3>How much did you spend?</h3>
+    <p>Scan your QR code at the register and tell us your purchase total.</p>
+    <div class="amount-grid">
+      <button type="button" class="quick-amount" onclick="setAmount(10)">$10</button>
+      <button type="button" class="quick-amount" onclick="setAmount(20)">$20</button>
+      <button type="button" class="quick-amount" onclick="setAmount(30)">$30</button>
+      <button type="button" class="quick-amount" onclick="setAmount(50)">$50</button>
+      <button type="button" class="quick-amount" onclick="setAmount(75)">$75</button>
+      <button type="button" class="quick-amount" onclick="setAmount(100)">$100</button>
+    </div>
+    <form onsubmit="handleEarn(event)">
+      <div class="form-group">
+        <label>Or enter custom amount</label>
+        <input type="number" id="amount" name="amount" min="1" step="0.01" placeholder="$0.00" required>
+      </div>
+      <button type="submit" class="btn" id="earnBtn">Earn Points</button>
+    </form>
+  </div>
+
+  <div class="card success result" id="resultCard">
+    <div class="result-icon">🎉</div>
+    <div class="result-points" id="pointsEarned">+0</div>
+    <p class="result-msg">points added to your account!</p>
+    <a href="/dashboard" class="btn" style="display:inline-block; width:auto; padding:0.75rem 2rem;">Back to Dashboard</a>
+  </div>
+</div>
+
+<script>
+let selectedAmount = 0;
+
+function setAmount(val) {
+  selectedAmount = val;
+  document.getElementById('amount').value = val;
+  document.querySelectorAll('.quick-amount').forEach(b => b.classList.remove('selected'));
+  event.target.classList.add('selected');
+}
+
+async function handleEarn(e) {
+  e.preventDefault();
+  const btn = document.getElementById('earnBtn');
+  btn.disabled = true;
+  btn.textContent = 'Processing...';
+
+  const amount = parseFloat(document.getElementById('amount').value);
+
+  try {
+    const res = await fetch('/api/earn', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount })
+    });
+    const json = await res.json();
+
+    if (res.ok) {
+      document.getElementById('pointsEarned').textContent = `+${json.points_earned}`;
+      document.getElementById('earnForm').style.display = 'none';
+      document.getElementById('resultCard').style.display = 'block';
+    } else {
+      alert(json.error || 'Something went wrong');
+      btn.disabled = false;
+      btn.textContent = 'Earn Points';
+    }
+  } catch {
+    alert('Connection error. Try again.');
+    btn.disabled = false;
+    btn.textContent = 'Earn Points';
+  }
+}
+</script>
+</body>
+</html>
